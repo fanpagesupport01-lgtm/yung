@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Yung Kai | Afterglow Club",
+  "short_name": "Yung Kai",
+  "description": "The official Yung Kai fan club app for shows, memberships, and the Afterglow community.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "categories": ["music", "entertainment", "lifestyle"],
+  "icons": [
+    {
+      "src": "/images/yung-kai-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/yung-kai-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
