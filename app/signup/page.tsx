@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { AccountHeader } from "@/components/account-header";
 import { LocalizedText } from "@/components/language-provider";
 
 export default function SignupPage() {
   return (
     <main className="account-page">
-      <Link className="wordmark" href="/">yung <span>kai</span></Link>
+      <AccountHeader />
       <div className="account-layout">
         <section className="account-visual" aria-label="The Afterglow Club">
           <div className="account-orbit account-orbit-one" />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
+import { LanguageWidget } from "@/components/language-widget";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function EventsPage() {
       <header className="site-header page-header">
         <Link className="wordmark" href="/">yung <span>kai</span></Link>
         <nav className="main-nav"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link></nav>
+        <LanguageWidget />
         <Link className="header-join" href="/login"><LocalizedText id="signIn">Sign in</LocalizedText> <span aria-hidden="true">↗</span></Link>
       </header>
       <main className="data-page">

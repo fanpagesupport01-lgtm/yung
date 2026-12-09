@@ -1,6 +1,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LanguageWidget } from "@/components/language-widget";
 
 export const metadata: Metadata = {
   title: "Privacy & Security | yung kai — The Afterglow Club",
@@ -20,6 +21,7 @@ export default function PrivacyPage() {
           <Link href="/membership">Fan club</Link>
           <Link href="/">Home</Link>
         </nav>
+        <LanguageWidget />
         <Link className="header-join" href="/dashboard">
           My account <span aria-hidden="true">↗</span>
         </Link>

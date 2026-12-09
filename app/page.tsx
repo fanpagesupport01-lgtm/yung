@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
+import { LanguageWidget } from "@/components/language-widget";
 import { MembershipPlanCard } from "@/components/membership-plan-card";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -40,6 +41,7 @@ export default async function HomePage() {
           <Link href="/#about"><LocalizedText id="about">About yung kai</LocalizedText></Link>
           <Link href={authData.user ? "/dashboard" : "/login"}><LocalizedText id="myAccount">My account</LocalizedText></Link>
         </nav>
+        <LanguageWidget />
         <Link className="header-join" href={authData.user ? "/dashboard" : "/login"}>
           <LocalizedText id={authData.user ? "myDashboard" : "signIn"}>{authData.user ? "My dashboard" : "Sign in"}</LocalizedText> <span aria-hidden="true">↗</span>
         </Link>

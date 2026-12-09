@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { VerifyEmail } from "@/components/verify-email";
+import { AccountHeader } from "@/components/account-header";
 
 export default async function VerifyEmailPage({
   searchParams,
@@ -9,7 +10,7 @@ export default async function VerifyEmailPage({
   const { email = "" } = await searchParams;
   return (
     <main className="account-page account-page-message">
-      <Link className="wordmark" href="/">yung <span>kai</span></Link>
+      <AccountHeader />
       <section className="account-panel account-message-panel">
         <div className="account-success-mark" aria-hidden="true">✉</div>
         <div className="eyebrow">ONE LAST STEP</div>

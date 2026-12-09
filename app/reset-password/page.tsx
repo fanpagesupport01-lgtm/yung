@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
+import { AccountHeader } from "@/components/account-header";
 import { ActionFeedback, type ActionStatus } from "@/components/action-feedback";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -57,7 +58,7 @@ export default function ResetPasswordPage() {
 
   return (
     <main className="account-page">
-      <Link className="wordmark" href="/">yung <span>kai</span></Link>
+      <AccountHeader />
       <div className="account-layout account-layout-single">
         <section className="account-panel account-message-panel">
           <div className="eyebrow">NEW PASSWORD</div>

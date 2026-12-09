@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { LanguageProvider } from "@/components/language-provider";
-import { LanguageWidget } from "@/components/language-widget";
 import { BackToTop } from "@/components/back-to-top";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 import { Preloader } from "@/components/preloader";
@@ -38,7 +37,6 @@ export default function RootLayout({
           <Preloader />
           {children}
           <PwaInstallPrompt />
-          <LanguageWidget />
           <TawkSupportWidget />
           <BackToTop />
         </LanguageProvider>

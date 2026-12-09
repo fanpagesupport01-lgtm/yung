@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
+import { LanguageWidget } from "@/components/language-widget";
 import { membershipPalette, membershipStyle } from "@/components/membership-plan-card";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -157,6 +158,7 @@ export default async function DashboardPage() {
       <header className="site-header page-header">
         <Link className="wordmark" href="/">yung <span>kai</span></Link>
         <nav className="main-nav"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link>{profile?.role === "admin" && <Link href="/admin"><LocalizedText id="admin">Admin</LocalizedText></Link>}</nav>
+        <LanguageWidget />
         <form action="/auth/signout" method="post"><button className="header-join" type="submit"><LocalizedText id="signOut">Sign out</LocalizedText> <span aria-hidden="true">↗</span></button></form>
       </header>
       <main className="data-page">
