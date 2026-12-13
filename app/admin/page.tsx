@@ -2,8 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminConsole } from "@/components/admin-console";
 import { AccountHeader } from "@/components/account-header";
-import { LocalizedText } from "@/components/language-provider";
-import { LanguageWidget } from "@/components/language-widget";
+import { SiteHeader } from "@/components/site-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -42,11 +41,11 @@ export default async function AdminPage() {
 
   return (
     <>
-      <header className="site-header page-header"><Link className="wordmark" href="/">yung <span>kai</span></Link><nav className="main-nav"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link></nav><LanguageWidget /><span className="admin-flag">ADMIN</span><form action="/auth/signout" method="post"><button className="header-join" type="submit"><LocalizedText id="signOut">Sign out</LocalizedText> <span aria-hidden="true">↗</span></button></form></header>
+      <SiteHeader isSignedIn isAdmin showSignOut />
       <main className="data-page">
         <div className="eyebrow"><span className="section-index">MANAGEMENT</span> ADMIN DASHBOARD</div>
         <h1>Keep the <em>afterglow.</em></h1>
-        <p className="page-intro">Review payments before issuing tickets or memberships. Event and ticket data is stored in Supabase.</p>
+        <p className="page-intro">Review payments before issuing tickets or memberships, and manage the Afterglow merch catalog.</p>
         <AdminConsole currentAdminId={authData.user.id} />
       </main>
       <footer className="site-footer"><Link className="wordmark" href="/">yung <span>kai</span></Link><span className="footer-copy">Admin changes are recorded in the platform database.</span></footer>

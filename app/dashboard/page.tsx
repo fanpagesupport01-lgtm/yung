@@ -1,8 +1,8 @@
 import QRCode from "qrcode";
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
-import { LanguageWidget } from "@/components/language-widget";
 import { membershipPalette, membershipStyle } from "@/components/membership-plan-card";
+import { SiteHeader } from "@/components/site-header";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
       supabase.from("profiles").select("full_name,role").eq("id", authData.user.id).maybeSingle(),
       supabase.from("tickets").select("id,ticket_code,created_at,redeemed_at,ticket_types(name,events(id,title,venue,city,starts_at))").eq("user_id", authData.user.id).order("created_at", { ascending: false }),
       supabase.from("memberships").select("id,member_number,starts_at,expires_at,membership_plans(name,price,benefits)").eq("user_id", authData.user.id).order("expires_at", { ascending: false }),
-      supabase.from("payments").select("id,kind,status,method,amount,currency,created_at,review_note").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50),
+      supabase.from("payments").select("id,kind,status,method,amount,currency,quantity,created_at,review_note,merch_orders(recipient_name,contact_email,contact_phone,selected_size,merch_variants(label,merch_products(name)))").eq("user_id", authData.user.id).order("created_at", { ascending: false }).limit(50),
       supabase.from("afterglow_drops").select("id,title,body,media_url,media_type,audience,required_plan_id,min_passport_shows,published,created_at").eq("published", true).order("created_at", { ascending: false }).limit(30),
     ]);
 
@@ -155,12 +155,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <header className="site-header page-header">
-        <Link className="wordmark" href="/">yung <span>kai</span></Link>
-        <nav className="main-nav"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link>{profile?.role === "admin" && <Link href="/admin"><LocalizedText id="admin">Admin</LocalizedText></Link>}</nav>
-        <LanguageWidget />
-        <form action="/auth/signout" method="post"><button className="header-join" type="submit"><LocalizedText id="signOut">Sign out</LocalizedText> <span aria-hidden="true">↗</span></button></form>
-      </header>
+      <SiteHeader isSignedIn isAdmin={profile?.role === "admin"} showSignOut />
       <main className="data-page">
         <section className="dashboard-welcome" aria-labelledby="dashboard-welcome-title">
           <div className="dashboard-welcome-photo" aria-hidden="true" />
@@ -309,15 +304,20 @@ export default async function DashboardPage() {
           <div className="section-heading"><div><div className="eyebrow muted"><LocalizedText id="yourActivity">YOUR ACTIVITY</LocalizedText></div><h2><LocalizedText id="paymentHistory">Payment history.</LocalizedText></h2></div></div>
           {paymentError ? <p className="inline-error">Payment history could not be loaded: {paymentError.message}</p> : null}
           {!paymentError && payments?.length === 0 && <div className="empty-state"><h3><LocalizedText id="noPaymentRequests">No payment requests yet.</LocalizedText></h3></div>}
-          {payments?.map((payment) => (
-            <div className="payment-history-row" key={payment.id}>
-              <span>{payment.kind} · {payment.method.replaceAll("_", " ")}</span>
-              <strong>{payment.currency} {Number(payment.amount).toFixed(2)}</strong>
-              <span className={`status-pill status-${payment.status}`}>{payment.status}</span>
-              <small>{new Date(payment.created_at).toLocaleDateString()}</small>
-              {payment.review_note && <small>{payment.review_note}</small>}
-            </div>
-          ))}
+          {payments?.map((payment) => {
+            const merchOrder = first(payment.merch_orders);
+            const merchVariant = first(merchOrder?.merch_variants);
+            const merchProduct = first(merchVariant?.merch_products);
+            return (
+              <div className="payment-history-row" key={payment.id}>
+                <span>{payment.kind === "merch" ? `${merchProduct?.name ?? "Merch"} · ${merchOrder?.selected_size || merchVariant?.label || "Variant"} × ${payment.quantity}` : `${payment.kind} · ${payment.method.replaceAll("_", " ")}`}</span>
+                <strong>{payment.currency} {Number(payment.amount).toFixed(2)}</strong>
+                <span className={`status-pill status-${payment.status}`}>{payment.status}</span>
+                <small>{new Date(payment.created_at).toLocaleDateString()}</small>
+                {payment.review_note && <small>{payment.review_note}</small>}
+              </div>
+            );
+          })}
         </section>
       </main>
       <footer className="site-footer"><Link className="wordmark" href="/">yung <span>kai</span></Link><span className="footer-copy"><LocalizedText id="keepKind">Keep it kind. Keep it afterglow.</LocalizedText></span><div className="footer-links"><Link href="/privacy">Privacy &amp; security</Link></div></footer>

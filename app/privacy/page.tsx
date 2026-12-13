@@ -1,7 +1,8 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LanguageWidget } from "@/components/language-widget";
+import { SiteHeader } from "@/components/site-header";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Privacy & Security | yung kai — The Afterglow Club",
@@ -9,23 +10,12 @@ export const metadata: Metadata = {
     "Your privacy matters. Discover how Yung Kai's Afterglow Club protects your information, secures your account, and respects your personal data.",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const supabase = await createSupabaseServerClient();
+  const { data: authData } = await supabase.auth.getUser();
   return (
     <>
-      <header className="site-header page-header">
-        <Link className="wordmark" href="/">
-          yung <span>kai</span>
-        </Link>
-        <nav className="main-nav" aria-label="Main navigation">
-          <Link href="/events">Tour</Link>
-          <Link href="/membership">Fan club</Link>
-          <Link href="/">Home</Link>
-        </nav>
-        <LanguageWidget />
-        <Link className="header-join" href="/dashboard">
-          My account <span aria-hidden="true">↗</span>
-        </Link>
-      </header>
+      <SiteHeader isSignedIn={Boolean(authData.user)} />
 
       <main className="data-page policy-page">
         <div className="eyebrow">
@@ -61,7 +51,8 @@ export default function PrivacyPage() {
           <p>
             Depending on how you use The Afterglow Club, this may include
             your name, email address, account information, membership
-            details, ticket purchases, and transaction references.
+            details, ticket purchases, transaction references, and a
+            contact phone number when you place a merch order.
           </p>
 
           <p>

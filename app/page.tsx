@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
-import { LanguageWidget } from "@/components/language-widget";
+import { SiteHeader } from "@/components/site-header";
 import { MembershipPlanCard } from "@/components/membership-plan-card";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -33,19 +33,7 @@ export default async function HomePage() {
         <span>THE AFTERGLOW CLUB</span>
         <Link href="/events"><LocalizedText id="tourDatesTickets">Tour dates & tickets</LocalizedText> <span aria-hidden="true">↗</span></Link>
       </div>
-      <header className="site-header">
-        <Link className="wordmark" href="/" aria-label="yung kai home">yung <span>kai</span></Link>
-        <nav className="main-nav" aria-label="Main navigation">
-          <Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link>
-          <Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link>
-          <Link href="/#about"><LocalizedText id="about">About yung kai</LocalizedText></Link>
-          <Link href={authData.user ? "/dashboard" : "/login"}><LocalizedText id="myAccount">My account</LocalizedText></Link>
-        </nav>
-        <LanguageWidget />
-        <Link className="header-join" href={authData.user ? "/dashboard" : "/login"}>
-          <LocalizedText id={authData.user ? "myDashboard" : "signIn"}>{authData.user ? "My dashboard" : "Sign in"}</LocalizedText> <span aria-hidden="true">↗</span>
-        </Link>
-      </header>
+      <SiteHeader isSignedIn={Boolean(authData.user)} sticky={false} />
 
       <main>
         <section className="hero" id="home">

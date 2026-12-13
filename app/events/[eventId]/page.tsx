@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
-import { LanguageWidget } from "@/components/language-widget";
+import { SiteHeader } from "@/components/site-header";
 import { notFound } from "next/navigation";
 import { PurchaseForm } from "@/components/purchase-form";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,7 +28,7 @@ export default async function EventDetailPage({
 
   return (
     <>
-      <header className="site-header page-header"><Link className="wordmark" href="/">yung <span>kai</span></Link><nav className="main-nav"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link></nav><LanguageWidget /><Link className="header-join" href={authData.user ? "/dashboard" : "/login"}><LocalizedText id={authData.user ? "dashboard" : "signIn"}>{authData.user ? "Dashboard" : "Sign in"}</LocalizedText> <span aria-hidden="true">↗</span></Link></header>
+      <SiteHeader isSignedIn={Boolean(authData.user)} />
       <main className="data-page">
         <Link className="underlined-link" href="/events">← <LocalizedText id="allDates">All tour dates</LocalizedText></Link>
         <div className="eyebrow"><span className="section-index">LIVE</span> THE AFTERGLOW TOUR</div>

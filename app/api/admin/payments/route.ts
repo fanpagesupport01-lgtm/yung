@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     const pageSize = 25;
     let query = context.supabase
       .from("payments")
-      .select("id,user_id,kind,status,method,amount,currency,quantity,payment_reference,created_at,review_note,reviewed_at,profiles!payments_user_id_fkey(full_name),ticket_types(name,events(title,city)),membership_plans(name)", { count: "exact" })
+      .select("id,user_id,kind,status,method,amount,currency,quantity,payment_reference,created_at,review_note,reviewed_at,profiles!payments_user_id_fkey(full_name),ticket_types(name,events(title,city)),membership_plans(name),merch_orders(recipient_name,contact_email,contact_phone,selected_size,merch_variants(label,merch_products(name)))", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(parsedPage.data * pageSize, parsedPage.data * pageSize + pageSize - 1);
     if (status !== "all") query = query.eq("status", status);
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
 
   const { data: payments, error } = await context.supabase
     .from("payments")
-    .select("id,user_id,kind,status,method,amount,currency,quantity,payment_reference,proof_path,created_at,profiles!payments_user_id_fkey(full_name),ticket_types(name,events(title,city)),membership_plans(name)")
+    .select("id,user_id,kind,status,method,amount,currency,quantity,payment_reference,proof_path,created_at,profiles!payments_user_id_fkey(full_name),ticket_types(name,events(title,city)),membership_plans(name),merch_orders(recipient_name,contact_email,contact_phone,selected_size,merch_variants(label,merch_products(name)))")
     .eq("status", "pending")
     .order("created_at", { ascending: true })
     .limit(100);

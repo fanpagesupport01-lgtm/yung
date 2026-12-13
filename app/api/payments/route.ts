@@ -5,11 +5,14 @@ import { errorResponse, isSupabaseConfigured } from "@/lib/http";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
-  kind: z.enum(["ticket", "membership"]),
+  kind: z.enum(["ticket", "membership", "merch"]),
   itemId: z.string().uuid(),
   method: z.enum(["gift_card", "btc", "eth", "usdt_bep20", "usdt_trc20"]),
   quantity: z.coerce.number().int().min(1).max(10),
   reference: z.string().trim().max(200).optional(),
+  recipientName: z.string().trim().min(2).max(100).optional(),
+  contactEmail: z.string().trim().email().max(254).optional(),
+  contactPhone: z.string().trim().min(3).max(40).optional(),
 });
 
 export async function POST(request: Request) {
@@ -34,12 +37,18 @@ export async function POST(request: Request) {
     method: formData.get("method"),
     quantity: formData.get("quantity"),
     reference: formData.get("reference") || undefined,
+    recipientName: formData.get("recipientName") || undefined,
+    contactEmail: formData.get("contactEmail") || undefined,
+    contactPhone: formData.get("contactPhone") || undefined,
   });
   if (!parsed.success) {
     return errorResponse(parsed.error.issues[0]?.message ?? "Invalid payment details.");
   }
 
   const { kind, itemId, method, quantity, reference } = parsed.data;
+  if (kind === "merch" && (!parsed.data.recipientName || !parsed.data.contactEmail || !parsed.data.contactPhone)) {
+    return errorResponse("Enter the recipient name, contact email, and phone number for merch fulfillment.");
+  }
   const proofValue = formData.get("proof");
   const proof = proofValue instanceof File && proofValue.size > 0 ? proofValue : null;
   if (proof && (proof.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(proof.type))) {
@@ -87,15 +96,26 @@ export async function POST(request: Request) {
     if (uploadError) return errorResponse(`Payment proof upload failed: ${uploadError.message}`, 400);
   }
 
-  const { data, error } = await supabase.rpc("create_pending_purchase", {
-    p_kind: kind,
-    p_method: method,
-    p_ticket_type_id: kind === "ticket" ? itemId : null,
-    p_membership_plan_id: kind === "membership" ? itemId : null,
-    p_quantity: kind === "ticket" ? quantity : 1,
-    p_payment_reference: reference || null,
-    p_proof_path: proofPath,
-  });
+  const { data, error } = kind === "merch"
+    ? await supabase.rpc("create_pending_merch_purchase", {
+        p_variant_id: itemId,
+        p_method: method,
+        p_quantity: quantity,
+        p_payment_reference: reference || null,
+        p_proof_path: proofPath,
+        p_recipient_name: parsed.data.recipientName,
+        p_contact_email: parsed.data.contactEmail,
+        p_contact_phone: parsed.data.contactPhone,
+      })
+    : await supabase.rpc("create_pending_purchase", {
+        p_kind: kind,
+        p_method: method,
+        p_ticket_type_id: kind === "ticket" ? itemId : null,
+        p_membership_plan_id: kind === "membership" ? itemId : null,
+        p_quantity: kind === "ticket" ? quantity : 1,
+        p_payment_reference: reference || null,
+        p_proof_path: proofPath,
+      });
 
   if (error) {
     if (proofPath) {

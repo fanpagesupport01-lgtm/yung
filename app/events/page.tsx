@@ -1,27 +1,25 @@
 import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
-import { LanguageWidget } from "@/components/language-widget";
+import { SiteHeader } from "@/components/site-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
   const supabase = await createSupabaseServerClient();
-  const { data: events, error } = await supabase
-    .from("events")
-    .select("id,title,description,venue,city,country,starts_at,ticket_types(id,name,price,currency,available)")
-    .eq("published", true)
-    .gte("starts_at", new Date().toISOString())
-    .order("starts_at", { ascending: true });
+  const [{ data: events, error }, { data: authData }] = await Promise.all([
+    supabase
+      .from("events")
+      .select("id,title,description,venue,city,country,starts_at,ticket_types(id,name,price,currency,available)")
+      .eq("published", true)
+      .gte("starts_at", new Date().toISOString())
+      .order("starts_at", { ascending: true }),
+    supabase.auth.getUser(),
+  ]);
 
   return (
     <>
-      <header className="site-header page-header">
-        <Link className="wordmark" href="/">yung <span>kai</span></Link>
-        <nav className="main-nav"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link></nav>
-        <LanguageWidget />
-        <Link className="header-join" href="/login"><LocalizedText id="signIn">Sign in</LocalizedText> <span aria-hidden="true">↗</span></Link>
-      </header>
+      <SiteHeader isSignedIn={Boolean(authData.user)} />
       <main className="data-page">
         <div className="eyebrow"><span className="section-index">01</span> <LocalizedText id="comeSing">COME SING WITH ME</LocalizedText></div>
         <h1><LocalizedText id="tourList">The tour list</LocalizedText></h1>

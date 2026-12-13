@@ -6,6 +6,23 @@ import { ActionFeedback, type ActionStatus } from "@/components/action-feedback"
 import { AdminEvents } from "@/components/admin-events";
 import { AdminUsers } from "@/components/admin-users";
 import { AdminDrops } from "@/components/admin-drops";
+import { AdminMerch } from "@/components/admin-merch";
+
+type MaybeRelation<T> = T | T[] | null;
+type MerchOrderDetails = {
+  recipient_name: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  selected_size: string | null;
+  merch_variants: MaybeRelation<{
+    label: string;
+    merch_products: MaybeRelation<{ name: string }>;
+  }>;
+};
+
+function firstRelation<T>(value: MaybeRelation<T>): T | null {
+  return Array.isArray(value) ? value[0] ?? null : value;
+}
 
 type Payment = {
   id: string;
@@ -20,6 +37,7 @@ type Payment = {
   profiles: { full_name: string } | null;
   ticket_types: { name: string; events: { title: string; city: string } | null } | null;
   membership_plans: { name: string } | null;
+  merch_orders: MaybeRelation<MerchOrderDetails>;
 };
 
 type Wallet = { method: string; address: string; instructions: string };
@@ -305,21 +323,27 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
       <section className="dashboard-section">
         <div className="section-heading"><div><div className="eyebrow muted">MANUAL PAYMENT REVIEW</div><h2>Pending <em>payments.</em></h2></div><div className="admin-live-tools"><span className={`admin-live-indicator${realtimeConnected ? " is-live" : ""}`}>{realtimeConnected ? "Live updates on" : "Connecting · auto-refresh on"}</span><button className="ticket-button" type="button" disabled={busy} onClick={() => void refreshPaymentQueue()}>Refresh queue</button></div></div>
         {payments.length === 0 && <div className="empty-state"><h3>The review queue is clear.</h3></div>}
-        {payments.map((payment) => (
-          <article className="admin-payment" key={payment.id}>
-            <div>
-              <div className="eyebrow muted">{payment.kind.toUpperCase()} · {payment.method.replaceAll("_", " ").toUpperCase()}</div>
-              <h3>{payment.profiles?.full_name || "Fan"} · {payment.currency} {Number(payment.amount).toFixed(2)}</h3>
-              <p>{payment.ticket_types ? `${payment.ticket_types.events?.title ?? "Event"} · ${payment.ticket_types.name} × ${payment.quantity}` : payment.membership_plans?.name}</p>
-              <small>{new Date(payment.created_at).toLocaleString()} · Ref: {payment.payment_reference || "Gift card photo submitted"}</small>
-            </div>
-            <div className="admin-payment-actions">
-              {payment.proof_url && <a className="underlined-link" href={payment.proof_url} target="_blank" rel="noreferrer">View evidence ↗</a>}
-              <button className="button button-lime" type="button" disabled={busy} onClick={() => review(payment.id, "approved")}>Approve</button>
-              <button className="ticket-button" type="button" disabled={busy} onClick={() => review(payment.id, "rejected")}>Reject</button>
-            </div>
-          </article>
-        ))}
+        {payments.map((payment) => {
+          const merchOrder = firstRelation(payment.merch_orders);
+          const merchVariant = firstRelation(merchOrder?.merch_variants ?? null);
+          const merchProduct = firstRelation(merchVariant?.merch_products ?? null);
+          return (
+            <article className="admin-payment" key={payment.id}>
+              <div>
+                <div className="eyebrow muted">{payment.kind.toUpperCase()} · {payment.method.replaceAll("_", " ").toUpperCase()}</div>
+                <h3>{payment.profiles?.full_name || "Fan"} · {payment.currency} {Number(payment.amount).toFixed(2)}</h3>
+                <p>{payment.ticket_types ? `${payment.ticket_types.events?.title ?? "Event"} · ${payment.ticket_types.name} × ${payment.quantity}` : merchOrder ? `${merchProduct?.name ?? "Merch"} · ${merchOrder.selected_size || merchVariant?.label || "Variant"} × ${payment.quantity}` : payment.membership_plans?.name}</p>
+                {merchOrder && <small>Contact: {merchOrder.recipient_name || "Legacy order"} · {merchOrder.contact_email || "No email recorded"} · {merchOrder.contact_phone || "No phone recorded"}</small>}
+                <small>{new Date(payment.created_at).toLocaleString()} · Ref: {payment.payment_reference || "Gift card photo submitted"}</small>
+              </div>
+              <div className="admin-payment-actions">
+                {payment.proof_url && <a className="underlined-link" href={payment.proof_url} target="_blank" rel="noreferrer">View evidence ↗</a>}
+                <button className="button button-lime" type="button" disabled={busy} onClick={() => review(payment.id, "approved")}>Approve</button>
+                <button className="ticket-button" type="button" disabled={busy} onClick={() => review(payment.id, "rejected")}>Reject</button>
+              </div>
+            </article>
+          );
+        })}
       </section>
       <section className="dashboard-section">
         <div className="section-heading">
@@ -361,9 +385,14 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
         )}
         <div className="admin-payment-history">
           {paymentHistory.map((payment) => {
+            const merchOrder = firstRelation(payment.merch_orders);
+            const merchVariant = firstRelation(merchOrder?.merch_variants ?? null);
+            const merchProduct = firstRelation(merchVariant?.merch_products ?? null);
             const item = payment.ticket_types
               ? `${payment.ticket_types.events?.title ?? "Event"} · ${payment.ticket_types.name} × ${payment.quantity}`
-              : payment.membership_plans?.name ?? "Membership";
+              : merchOrder
+                ? `${merchProduct?.name ?? "Merch"} · ${merchVariant?.label ?? "Variant"} × ${payment.quantity}`
+                : payment.membership_plans?.name ?? "Membership";
             return (
               <article className="admin-history-row" key={payment.id}>
                 <div className="admin-history-user">
@@ -376,6 +405,7 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
                   <small>{new Date(payment.created_at).toLocaleString()} · Ref: {payment.payment_reference || "Gift card photo submitted"}</small>
                   {payment.review_note && <small className="admin-history-note">Review note: {payment.review_note}</small>}
                   {payment.reviewed_at && <small>Reviewed {new Date(payment.reviewed_at).toLocaleString()}</small>}
+                  {merchOrder && <small>Fulfillment contact: {merchOrder.recipient_name || "Legacy order"} · {merchOrder.contact_email || "No email recorded"} · {merchOrder.contact_phone || "No phone recorded"}</small>}
                 </div>
                 <strong className="admin-history-amount">{payment.currency} {Number(payment.amount).toFixed(2)}</strong>
                 <span className={`status-pill status-${payment.status}`}>
@@ -483,6 +513,7 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
       </section>
       <AdminDrops />
       <AdminEvents />
+      <AdminMerch />
     </div>
   );
 }

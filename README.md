@@ -1,6 +1,6 @@
 # yung kai — Afterglow Fan Club
 
-Next.js App Router application for yung kai, backed by Supabase Auth, Postgres, Row Level Security, and private Supabase Storage. The site includes a career biography, fan accounts, events and ticket categories, admin-reviewed ticket and membership payments, digital QR tickets and member cards, admin redemption/verification, and admin-managed wallet addresses.
+Next.js App Router application for yung kai, backed by Supabase Auth, Postgres, Row Level Security, and Supabase Storage. The site includes a career biography, fan accounts, events and ticket categories, an admin-managed merch shop, admin-reviewed ticket, membership, and merch payments, digital QR tickets and member cards, admin redemption/verification, and admin-managed wallet addresses.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ Next.js App Router application for yung kai, backed by Supabase Auth, Postgres, 
 4. Apply the migrations in order from `supabase/migrations/` to your Supabase project in the Supabase SQL editor, or configure/link the Supabase CLI project and run `supabase db push`. If you already ran earlier migrations, apply the later numbered migrations too.
 5. Start the app with `npm run dev`.
 
-The migration creates the schema, RLS policies, payment-proof storage bucket, four starter membership plans, and the database functions that reserve inventory, review payments, issue tickets/cards, and redeem tickets.
+The migrations create the schema, RLS policies, payment-proof and merch-image storage buckets, four starter membership plans, and the database functions that reserve ticket and merch inventory, review payments, issue tickets/cards, and redeem tickets. The merch migration upgrades the earlier product-level `merch_products`/`merch_orders` schema in place, retaining old order data and mapping existing stock to a single `Legacy stock` variant; the separate `merchandise` table is left untouched. Apply all numbered migrations, including the merch purchase-kind and store migrations, before deploying the merch feature.
 
 ## Initial administrator
 
@@ -44,8 +44,9 @@ Sign out and back in afterwards: administrators are routed to `/admin` after sig
 - The app never marks a paid request approved in the browser.
 - The server uses the authenticated Supabase session for purchase requests; Postgres functions use `auth.uid()` and enforce inventory reservations.
 - Gift-card evidence is stored in a private bucket, is limited to JPEG/PNG/WebP images up to 5 MB, and is only exposed to the owner or an administrator through short-lived signed links.
+- Product images are uploaded by administrators to the public `merch-images` bucket as JPEG/PNG/WebP files up to 5 MB; the storefront uses the generated Supabase Storage URL.
 - Crypto wallet addresses are configured by administrators and published to fans. The platform records a transaction reference but does not independently verify blockchain settlement.
-- Requests remain pending until an administrator approves or rejects them. Approval is atomic in Postgres and is the only path that issues paid tickets or memberships. Rejection releases ticket inventory.
+- Requests remain pending until an administrator approves or rejects them. Approval is atomic in Postgres and is the only path that issues paid tickets or memberships or confirms merch orders. Rejection releases reserved ticket and merch inventory. Merch checkout collects recipient name, email, and phone so the team can arrange fulfillment manually.
 - Ticket QR codes contain database-backed opaque UUIDs. An administrator redeems a ticket through `/api/tickets/redeem`; a repeated scan is rejected.
 - Configure Supabase Auth email confirmation, SMTP, backups, and production URL settings in the Supabase project before launch.
 - For signup confirmation links, add `https://your-site.example/auth/callback` to Supabase Auth's allowed redirect URLs and ensure the confirmation email template uses Supabase's confirmation link. The callback exchanges the one-time code for a session, signs the user in automatically, and routes them to the dashboard or admin area.
