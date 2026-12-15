@@ -115,7 +115,8 @@ export async function PATCH(request: Request) {
   try {
     const admin = createSupabaseAdminClient();
     const { data: existing, error: userError } = await admin.auth.admin.getUserById(parsed.data.id);
-    if (userError || !existing.user) return errorResponse("User account was not found.", 404);
+    if (userError) return errorResponse(`Could not load user account: ${userError.message}`, 502);
+    if (!existing.user) return errorResponse("User account was not found.", 404);
     const { data: existingProfile, error: profileError } = await context.supabase
       .from("profiles")
       .select("role")
@@ -154,5 +155,68 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ updated: true });
   } catch (error) {
     return errorResponse(error instanceof Error ? error.message : "Admin account management is not configured.", 503);
+  }
+}
+
+export async function DELETE(request: Request) {
+  if (!isSupabaseConfigured()) return errorResponse("Supabase is not configured.", 503);
+  const context = await requireAdmin();
+  if (!context.ok) return errorResponse(context.error, context.status);
+
+  const body = await request.json().catch(() => null);
+  const parsed = z.object({ id: z.string().uuid() }).safeParse(body);
+  if (!parsed.success) return errorResponse("A valid user ID is required.");
+  if (parsed.data.id === context.user.id) {
+    return errorResponse("You cannot delete your own administrator account.", 403);
+  }
+
+  try {
+    const admin = createSupabaseAdminClient();
+    const { data: existing, error: userError } = await admin.auth.admin.getUserById(parsed.data.id);
+    if (userError || !existing.user) return errorResponse("User account was not found.", 404);
+
+    const proofPaths: string[] = [];
+    for (let offset = 0; ; offset += 100) {
+      const { data: files, error: listError } = await admin.storage
+        .from("payment-proofs")
+        .list(parsed.data.id, { limit: 100, offset });
+      if (listError) {
+        return errorResponse(`Could not inspect payment proof files: ${listError.message}`, 500);
+      }
+      proofPaths.push(...(files ?? [])
+        .filter((file) => file.id !== null)
+        .map((file) => `${parsed.data.id}/${file.name}`));
+      if (!files || files.length < 100) break;
+    }
+
+    const { error: purgeError } = await admin.rpc("admin_purge_user_data", {
+      p_actor_id: context.user.id,
+      p_target_user_id: parsed.data.id,
+    });
+    if (purgeError) {
+      if (purgeError.code === "PGRST202") {
+        return errorResponse("The permanent account deletion migration is not available in the database. Apply the latest Supabase migration, then retry.", 503);
+      }
+      const status = purgeError.code === "42501" ? 403 : purgeError.code === "P0002" ? 404 : 409;
+      return errorResponse(`Could not purge user data: ${purgeError.message}`, status);
+    }
+
+    for (let offset = 0; offset < proofPaths.length; offset += 100) {
+      const { error: removeError } = await admin.storage
+        .from("payment-proofs")
+        .remove(proofPaths.slice(offset, offset + 100));
+      if (removeError) {
+        return errorResponse(`User data was purged, but payment proof files could not be removed. Retry deletion to finish cleanup: ${removeError.message}`, 500);
+      }
+    }
+
+    const { error: deleteError } = await admin.auth.admin.deleteUser(parsed.data.id);
+    if (deleteError) {
+      return errorResponse(`User data was purged, but the Auth account could not be deleted. Retry deletion to finish cleanup: ${deleteError.message}`, 500);
+    }
+
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    return errorResponse(error instanceof Error ? error.message : "Admin account deletion is not configured.", 503);
   }
 }

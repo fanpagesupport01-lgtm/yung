@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import type { SiteLanguageCode, SiteSettings } from "@/lib/site-settings-types";
+import { getDefaultCopy, SITE_COPY_DEFAULTS } from "@/lib/site-copy-fields";
 
 export const languages = [
   { code: "en", name: "English" },
@@ -17,7 +19,7 @@ export const languages = [
   { code: "ru", name: "Русский" },
 ] as const;
 
-export type LanguageCode = (typeof languages)[number]["code"];
+export type LanguageCode = SiteLanguageCode;
 
 const translations: Record<LanguageCode, Record<string, string>> = {
   en: {},
@@ -763,6 +765,9 @@ type LanguageContextValue = {
   language: LanguageCode;
   setLanguage: (language: LanguageCode) => void;
   text: (key: string, fallback: string) => string;
+  textForLanguage: (language: LanguageCode, key: string, fallback: string) => string;
+  siteSettings: SiteSettings;
+  setSiteSettings: (settings: SiteSettings) => void;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -771,8 +776,55 @@ export function isLanguageCode(value: string | null): value is LanguageCode {
   return languages.some((language) => language.code === value);
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+function replaceBrandName(value: string, previousNames: string[], nextName: string) {
+  const names = previousNames.filter((name, index, list) =>
+    name.trim() && list.findIndex((candidate) => candidate.toLowerCase() === name.toLowerCase()) === index,
+  );
+  return names.reduce((text, name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return text.replace(new RegExp(escaped, "gi"), () => nextName);
+  }, value);
+}
+
+function replaceBrandText(value: string, settings: SiteSettings) {
+  let text = replaceBrandName(value, [settings.artist_name, "yung kai"], settings.artist_name);
+  text = replaceBrandName(text, [settings.site_name, "The Afterglow Club", "Afterglow Club"], settings.site_name);
+  text = replaceBrandName(text, [settings.tagline, "Made with feeling."], settings.tagline);
+  return text;
+}
+
+function staticText(language: LanguageCode, key: string, fallback: string) {
+  return pageTranslations[language][key]
+    ?? translations[language][key]
+    ?? getDefaultCopy(key, fallback);
+}
+
+export function getSiteCopyKeys() {
+  const keys = new Set<string>(Object.keys(SITE_COPY_DEFAULTS));
+  for (const language of languages) {
+    Object.keys(translations[language.code]).forEach((key) => keys.add(key));
+    Object.keys(pageTranslations[language.code]).forEach((key) => keys.add(key));
+  }
+  return [...keys].sort();
+}
+
+export function getBaseTextForLanguage(language: LanguageCode, key: string) {
+  return staticText(language, key, "");
+}
+
+export function LanguageProvider({
+  children,
+  initialSettings,
+}: {
+  children: React.ReactNode;
+  initialSettings: SiteSettings;
+}) {
   const [language, setLanguageState] = useState<LanguageCode>("en");
+  const [siteSettings, setSiteSettings] = useState(initialSettings);
+
+  useEffect(() => {
+    setSiteSettings(initialSettings);
+  }, [initialSettings.updated_at]);
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem("afterglow-language");
@@ -803,12 +855,20 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLanguageState(nextLanguage);
   }
 
+  function textForLanguage(locale: LanguageCode, key: string, fallback: string) {
+    const savedText = siteSettings.translations[locale]?.[key];
+    return replaceBrandText(
+      typeof savedText === "string" ? savedText : staticText(locale, key, fallback),
+      siteSettings,
+    );
+  }
+
   function text(key: string, fallback: string) {
-    return pageTranslations[language][key] ?? translations[language][key] ?? fallback;
+    return textForLanguage(language, key, fallback);
   }
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, text }}>
+    <LanguageContext.Provider value={{ language, setLanguage, text, textForLanguage, siteSettings, setSiteSettings }}>
       {children}
     </LanguageContext.Provider>
   );

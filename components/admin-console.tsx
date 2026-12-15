@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { ActionFeedback, type ActionStatus } from "@/components/action-feedback";
 import { AdminEvents } from "@/components/admin-events";
 import { AdminUsers } from "@/components/admin-users";
 import { AdminDrops } from "@/components/admin-drops";
 import { AdminMerch } from "@/components/admin-merch";
+import { AdminSiteSettings } from "@/components/admin-site-settings";
 
 type MaybeRelation<T> = T | T[] | null;
 type MerchOrderDetails = {
@@ -58,7 +59,22 @@ type PaymentHistoryItem = Payment & {
   reviewed_at: string | null;
 };
 
+const adminTabs = [
+  { id: "payments", label: "Payments" },
+  { id: "users", label: "Users" },
+  { id: "memberships", label: "Memberships" },
+  { id: "check-in", label: "Check-in" },
+  { id: "drops", label: "Afterglow Drops" },
+  { id: "events", label: "Events" },
+  { id: "merch", label: "Merch" },
+  { id: "settings", label: "Settings" },
+] as const;
+
+type AdminTab = (typeof adminTabs)[number]["id"];
+
 export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
+  const [activeTab, setActiveTab] = useState<AdminTab>("payments");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [membershipPlans, setMembershipPlans] = useState<MembershipPlan[]>([]);
   const [editingPlan, setEditingPlan] = useState<MembershipPlan | null>(null);
@@ -82,6 +98,20 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
   const showFeedback = useCallback((status: ActionStatus, message: string) => {
     setFeedback((previous) => ({ status, message, sequence: previous.sequence + 1 }));
   }, []);
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex = index;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % adminTabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + adminTabs.length) % adminTabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = adminTabs.length - 1;
+    else return;
+
+    event.preventDefault();
+    const nextTab = adminTabs[nextIndex];
+    setActiveTab(nextTab.id);
+    tabRefs.current[nextIndex]?.focus();
+  }
 
   const loadPayments = useCallback(async () => {
     const response = await fetch("/api/admin/payments");
@@ -319,7 +349,26 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
         sequence={feedback.sequence}
         onDismiss={() => setFeedback((current) => ({ ...current, status: "idle" }))}
       />
-      <AdminUsers currentAdminId={currentAdminId} />
+      <div className="admin-tab-list" role="tablist" aria-label="Admin dashboard sections">
+        {adminTabs.map((tab, index) => (
+          <button
+            key={tab.id}
+            ref={(element) => { tabRefs.current[index] = element; }}
+            className={`admin-tab${activeTab === tab.id ? " is-active" : ""}`}
+            id={`admin-tab-${tab.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`admin-panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(event) => handleTabKeyDown(event, index)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div id="admin-panel-payments" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-payments" hidden={activeTab !== "payments"} tabIndex={0}>
       <section className="dashboard-section">
         <div className="section-heading"><div><div className="eyebrow muted">MANUAL PAYMENT REVIEW</div><h2>Pending <em>payments.</em></h2></div><div className="admin-live-tools"><span className={`admin-live-indicator${realtimeConnected ? " is-live" : ""}`}>{realtimeConnected ? "Live updates on" : "Connecting · auto-refresh on"}</span><button className="ticket-button" type="button" disabled={busy} onClick={() => void refreshPaymentQueue()}>Refresh queue</button></div></div>
         {payments.length === 0 && <div className="empty-state"><h3>The review queue is clear.</h3></div>}
@@ -443,14 +492,11 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
           </div>
         )}
       </section>
-      <section className="dashboard-section">
-        <div className="section-heading"><div><div className="eyebrow muted">ENTRY MANAGEMENT</div><h2>Verify a <em>ticket.</em></h2></div></div>
-        <form className="inline-form" onSubmit={verifyTicket}>
-          <label htmlFor="ticket-code">Scan QR or enter ticket code</label>
-          <input id="ticket-code" value={ticketCode} onChange={(event) => setTicketCode(event.target.value)} placeholder="Ticket UUID" required />
-          <button className="button button-lime" type="submit" disabled={busy}>Validate & redeem <span aria-hidden="true">↗</span></button>
-        </form>
-      </section>
+      </div>
+      <div id="admin-panel-users" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-users" hidden={activeTab !== "users"} tabIndex={0}>
+        <AdminUsers currentAdminId={currentAdminId} />
+      </div>
+      <div id="admin-panel-memberships" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-memberships" hidden={activeTab !== "memberships"} tabIndex={0}>
       <section className="dashboard-section">
         <div className="section-heading"><div><div className="eyebrow muted">MEMBER SERVICES</div><h2>Verify a <em>member.</em></h2></div></div>
         <form className="inline-form" onSubmit={verifyMembership}>
@@ -459,20 +505,6 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
           <button className="button button-lime" type="submit" disabled={busy}>Validate membership <span aria-hidden="true">↗</span></button>
         </form>
         {verification && <p className="form-feedback" role="status">{verification}</p>}
-      </section>
-      <section className="dashboard-section">
-        <div className="section-heading"><div><div className="eyebrow muted">PAYMENT DESTINATIONS</div><h2>Publish <em>wallets.</em></h2></div></div>
-        <p className="payment-instructions">Wallet addresses are public. Verify each address carefully before saving; the platform does not custody or verify on-chain transfers.</p>
-        <form className="admin-event-form" onSubmit={saveWallets}>
-          {wallets.map((wallet) => (
-            <fieldset className="wallet-editor" key={wallet.method}>
-              <legend>{wallet.method.replaceAll("_", " ").toUpperCase()}</legend>
-              <label>Wallet address<input name={`${wallet.method}-address`} defaultValue={wallet.address} maxLength={250} /></label>
-              <label>Payment instructions<input name={`${wallet.method}-instructions`} defaultValue={wallet.instructions} maxLength={1000} /></label>
-            </fieldset>
-          ))}
-          <button className="button button-lime" type="submit" disabled={busy}>Save payment wallets <span aria-hidden="true">↗</span></button>
-        </form>
       </section>
       <section className="dashboard-section">
         <div className="section-heading"><div><div className="eyebrow muted">MEMBERSHIP CATALOG</div><h2>Manage <em>plans.</em></h2></div></div>
@@ -511,9 +543,43 @@ export function AdminConsole({ currentAdminId }: { currentAdminId: string }) {
           </div>
         </form>
       </section>
-      <AdminDrops />
-      <AdminEvents />
-      <AdminMerch />
+      </div>
+      <div id="admin-panel-check-in" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-check-in" hidden={activeTab !== "check-in"} tabIndex={0}>
+        <section className="dashboard-section">
+          <div className="section-heading"><div><div className="eyebrow muted">ENTRY MANAGEMENT</div><h2>Verify a <em>ticket.</em></h2></div></div>
+          <form className="inline-form" onSubmit={verifyTicket}>
+            <label htmlFor="ticket-code">Scan QR or enter ticket code</label>
+            <input id="ticket-code" value={ticketCode} onChange={(event) => setTicketCode(event.target.value)} placeholder="Ticket UUID" required />
+            <button className="button button-lime" type="submit" disabled={busy}>Validate & redeem <span aria-hidden="true">↗</span></button>
+          </form>
+        </section>
+      </div>
+      <div id="admin-panel-drops" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-drops" hidden={activeTab !== "drops"} tabIndex={0}>
+        <AdminDrops />
+      </div>
+      <div id="admin-panel-events" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-events" hidden={activeTab !== "events"} tabIndex={0}>
+        <AdminEvents />
+      </div>
+      <div id="admin-panel-merch" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-merch" hidden={activeTab !== "merch"} tabIndex={0}>
+        <AdminMerch />
+      </div>
+      <div id="admin-panel-settings" className="admin-tab-panel" role="tabpanel" aria-labelledby="admin-tab-settings" hidden={activeTab !== "settings"} tabIndex={0}>
+        <AdminSiteSettings />
+        <section className="dashboard-section">
+          <div className="section-heading"><div><div className="eyebrow muted">PAYMENT DESTINATIONS</div><h2>Publish <em>wallets.</em></h2></div></div>
+          <p className="payment-instructions">Wallet addresses are public. Verify each address carefully before saving; the platform does not custody or verify on-chain transfers.</p>
+          <form className="admin-event-form" onSubmit={saveWallets}>
+            {wallets.map((wallet) => (
+              <fieldset className="wallet-editor" key={wallet.method}>
+                <legend>{wallet.method.replaceAll("_", " ").toUpperCase()}</legend>
+                <label>Wallet address<input name={`${wallet.method}-address`} defaultValue={wallet.address} maxLength={250} /></label>
+                <label>Payment instructions<input name={`${wallet.method}-instructions`} defaultValue={wallet.instructions} maxLength={1000} /></label>
+              </fieldset>
+            ))}
+            <button className="button button-lime" type="submit" disabled={busy}>Save payment wallets <span aria-hidden="true">↗</span></button>
+          </form>
+        </section>
+      </div>
     </div>
   );
 }

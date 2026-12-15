@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LocalizedText, useLanguage } from "@/components/language-provider";
 import { LanguageWidget } from "@/components/language-widget";
+import { SiteWordmark } from "@/components/site-wordmark";
 
 export function SiteHeader({
   isSignedIn = false,
@@ -20,7 +21,7 @@ export function SiteHeader({
   accountVariant?: boolean;
 }) {
   const pathname = usePathname();
-  const { text } = useLanguage();
+  const { text, siteSettings } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -47,8 +48,8 @@ export function SiteHeader({
 
   return (
     <header className={headerClass}>
-      <Link className="wordmark" href="/" aria-label="yung kai home" onClick={() => setMenuOpen(false)}>
-        yung <span>kai</span>
+      <Link className="wordmark" href="/" aria-label={`${siteSettings.artist_name} home`} onClick={() => setMenuOpen(false)}>
+        <SiteWordmark />
       </Link>
       <nav
         id="site-navigation"

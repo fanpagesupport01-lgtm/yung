@@ -114,13 +114,38 @@ export function AdminUsers({ currentAdminId }: { currentAdminId: string }) {
     }
   }
 
+  async function deleteUser(user: ManagedUser) {
+    const accountLabel = user.email || user.id;
+    if (!window.confirm(`Permanently delete ${accountLabel} and all of their purchases, tickets, memberships, and merch orders? This cannot be undone.`)) return;
+    const confirmation = window.prompt(`To confirm permanent deletion, type this account identifier exactly:\n${accountLabel}`);
+    if (confirmation?.trim().toLowerCase() !== accountLabel.toLowerCase()) return;
+
+    setBusy(true);
+    showFeedback("loading", `Deleting ${accountLabel} and linked test data…`);
+    try {
+      await responseJson(await fetch("/api/admin/users", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: user.id }),
+      }));
+      showFeedback("success", `Account ${accountLabel} and its linked test data were permanently deleted.`);
+      await loadUsers().catch((error: unknown) =>
+        showFeedback("error", `Account deleted, but the user list could not be refreshed: ${error instanceof Error ? error.message : "Unknown error."}`),
+      );
+    } catch (error) {
+      showFeedback("error", error instanceof Error ? error.message : "Could not delete user account.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="dashboard-section">
       <div className="section-heading">
         <div><div className="eyebrow muted">ACCOUNT MANAGEMENT</div><h2>Manage <em>users.</em></h2></div>
         <span className="admin-count">{users.length} accounts</span>
       </div>
-      <p className="payment-instructions">Invite fans by email, edit profile names and roles, or disable access. Account history is preserved.</p>
+      <p className="payment-instructions">Invite fans, edit profile names and roles, or disable access. Permanent deletion is irreversible; use it for test accounts or only when transaction records are not subject to retention requirements.</p>
       <form className="admin-event-form admin-invite-form" onSubmit={inviteUser}>
         <label>Name<input name="fullName" required maxLength={100} /></label>
         <label>Email address<input name="email" type="email" required maxLength={254} /></label>
@@ -154,6 +179,9 @@ export function AdminUsers({ currentAdminId }: { currentAdminId: string }) {
               <button className="ticket-button" type="submit" disabled={busy}>Save</button>
               <button className="ticket-button" type="button" disabled={busy || user.id === currentAdminId} onClick={() => void setDisabled(user)}>
                 {user.disabled ? "Restore" : "Disable"}
+              </button>
+              <button className="ticket-button admin-delete-button" type="button" disabled={busy || user.id === currentAdminId} onClick={() => void deleteUser(user)}>
+                Delete permanently
               </button>
             </div>
           </form>

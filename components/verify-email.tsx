@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { ActionFeedback, type ActionStatus } from "@/components/action-feedback";
+import { LocalizedText, useLanguage } from "@/components/language-provider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export function VerifyEmail({ email }: { email: string }) {
   const [busy, setBusy] = useState(false);
+  const { text } = useLanguage();
   const [feedback, setFeedback] = useState<{ status: ActionStatus; message: string; sequence: number }>({
     status: email ? "success" : "idle",
-    message: email ? "Your account is ready for verification — the sign-in link is on its way." : "",
+    message: email ? text("verifyInitialFeedback", "Your account is ready for verification — the sign-in link is on its way.") : "",
     sequence: 1,
   });
 
@@ -18,7 +20,7 @@ export function VerifyEmail({ email }: { email: string }) {
 
   async function resend() {
     setBusy(true);
-    show("loading", "Sending a fresh verification link…");
+    show("loading", text("verifySendingFeedback", "Sending a fresh verification link…"));
     try {
       const { error } = await createSupabaseBrowserClient().auth.resend({
         type: "signup",
@@ -26,9 +28,9 @@ export function VerifyEmail({ email }: { email: string }) {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
       if (error) throw error;
-      show("success", "A fresh link is on its way. Check your inbox.");
+      show("success", text("verifyResentFeedback", "A fresh link is on its way. Check your inbox."));
     } catch (error) {
-      show("error", error instanceof Error ? error.message : "Could not resend the verification link.");
+      show("error", error instanceof Error ? error.message : text("verifyResendError", "Could not resend the verification link."));
     } finally {
       setBusy(false);
     }
@@ -37,7 +39,7 @@ export function VerifyEmail({ email }: { email: string }) {
   return (
     <>
       <button className="button button-lime" type="button" disabled={busy || !email} onClick={() => void resend()}>
-        {busy ? "Sending…" : "Resend verification link"} <span aria-hidden="true">↗</span>
+        {busy ? text("recoverySending", "Sending…") : <LocalizedText id="verifyResendLink">Resend verification link</LocalizedText>} <span aria-hidden="true">↗</span>
       </button>
       <ActionFeedback
         status={feedback.status}

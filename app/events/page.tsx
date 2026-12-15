@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LocalizedText } from "@/components/language-provider";
 import { SiteHeader } from "@/components/site-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SiteWordmark } from "@/components/site-wordmark";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function EventsPage() {
           ))}
         </div>
       </main>
-      <footer className="site-footer"><Link className="wordmark" href="/">yung <span>kai</span></Link><span className="footer-copy"><LocalizedText id="footerMade">MADE WITH FEELING. © 2026 YUNG KAI.</LocalizedText></span><div className="footer-links"><Link href="/privacy">Privacy &amp; security</Link></div></footer>
+      <footer className="site-footer"><Link className="wordmark" href="/"><SiteWordmark /></Link><span className="footer-copy"><LocalizedText id="footerMade">MADE WITH FEELING. © 2026 YUNG KAI.</LocalizedText></span><div className="footer-links"><Link href="/privacy"><LocalizedText id="privacyLink">Privacy &amp; security</LocalizedText></Link></div></footer>
     </>
   );
 }

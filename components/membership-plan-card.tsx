@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LocalizedText } from "@/components/language-provider";
+import { SiteText } from "@/components/site-text";
 
 export type MembershipPlan = {
   id: string;
@@ -35,13 +37,13 @@ export function membershipPalette(style: string) {
 
 function planDetails(name: string, paid: boolean) {
   const normalized = name.trim().toLowerCase();
-  if (normalized === "vip") return { eyebrow: "THE FULL AFTERGLOW", label: "All access", symbol: "✹" };
-  if (normalized === "gold") return { eyebrow: "A LITTLE EXTRA", label: "Gold access", symbol: "✦" };
-  if (normalized === "silver") return { eyebrow: "CLOSER TO THE MUSIC", label: "Inner circle", symbol: "✧" };
+  if (normalized === "vip") return { eyebrow: "membershipVipEyebrow", label: "membershipVipLabel", symbol: "✹" };
+  if (normalized === "gold") return { eyebrow: "membershipGoldEyebrow", label: "membershipGoldLabel", symbol: "✦" };
+  if (normalized === "silver") return { eyebrow: "membershipSilverEyebrow", label: "membershipSilverLabel", symbol: "✧" };
   if (!paid || normalized === "free" || normalized === "fan") {
-    return { eyebrow: "COME AS YOU ARE", label: "Community", symbol: "✳" };
+    return { eyebrow: "membershipComeEyebrow", label: "membershipCommunityLabel", symbol: "✳" };
   }
-  return { eyebrow: "MADE FOR YOU", label: "Member access", symbol: "✧" };
+  return { eyebrow: "membershipMadeEyebrow", label: "membershipMemberAccess", symbol: "✧" };
 }
 
 function benefitsFor(plan: MembershipPlan) {
@@ -65,41 +67,40 @@ export function MembershipPlanCard({
   const style = membershipStyle(plan.name, Number(plan.price), index);
   const details = planDetails(plan.name, paid);
   const benefits = benefitsFor(plan);
-  const price = paid ? `${plan.currency} ${Number(plan.price).toFixed(2)}` : "Free";
-  const duration = paid ? `${plan.duration_days} days` : "Always";
+  const price = paid ? `${plan.currency} ${Number(plan.price).toFixed(2)}` : null;
 
   return (
     <article className={`membership-card membership-card-${style}`}>
       <div className="membership-card-halo" aria-hidden="true" />
       <div className="tier-top">
-        <span>{details.eyebrow}</span>
-        <span className="membership-level-tag">{paid ? "PREMIUM" : "STANDARD"}</span>
+        <span><LocalizedText id={details.eyebrow}>{details.eyebrow}</LocalizedText></span>
+        <span className="membership-level-tag"><LocalizedText id={paid ? "membershipPremiumTag" : "membershipStandardTag"}>{paid ? "PREMIUM" : "STANDARD"}</LocalizedText></span>
       </div>
       <div className="membership-card-emblem" aria-hidden="true">{details.symbol}</div>
       <div className="membership-card-title">
-        <span className="membership-card-index">AFTERGLOW CLUB · {String(index + 1).padStart(2, "0")}</span>
+        <span className="membership-card-index"><SiteText value={`AFTERGLOW CLUB · ${String(index + 1).padStart(2, "0")}`} /></span>
         <h3>{plan.name}</h3>
-        <span className="membership-card-subtitle">{details.label}</span>
+        <span className="membership-card-subtitle"><LocalizedText id={details.label}>{details.label}</LocalizedText></span>
       </div>
       <div className="membership-card-price">
-        <strong>{price}</strong>
-        <span>{duration}</span>
+        <strong>{price ?? <LocalizedText id="membershipFreePrice">Free</LocalizedText>}</strong>
+        <span>{paid ? <>{plan.duration_days} <LocalizedText id="membershipDays">days</LocalizedText></> : <LocalizedText id="membershipAlways">Always</LocalizedText>}</span>
       </div>
-      <p className="membership-card-description">{plan.description || "A little closer to the music, at your own pace."}</p>
+      <p className="membership-card-description">{plan.description || <LocalizedText id="membershipDescriptionFallback">A little closer to the music, at your own pace.</LocalizedText>}</p>
       <div className="membership-card-benefit-heading">
-        <span>YOUR MEMBERSHIP INCLUDES</span>
+        <span><LocalizedText id="membershipIncludes">YOUR MEMBERSHIP INCLUDES</LocalizedText></span>
         <span>{String(benefits.length).padStart(2, "0")}</span>
       </div>
       <ul className="membership-card-benefits">
         {benefits.map((benefit, benefitIndex) => (
           <li key={`${plan.id}-${benefitIndex}`}><span aria-hidden="true">✳</span>{benefit}</li>
         ))}
-        {benefits.length === 0 && <li><span aria-hidden="true">✳</span>Community updates and fan moments</li>}
+        {benefits.length === 0 && <li><span aria-hidden="true">✳</span><LocalizedText id="membershipDefaultBenefit">Community updates and fan moments</LocalizedText></li>}
       </ul>
       {children}
       {action === "explore" && (
         <Link className="membership-card-action" href="/membership">
-          Explore {plan.name} <span aria-hidden="true">↗</span>
+          <LocalizedText id="membershipExplorePlan">Explore</LocalizedText> {plan.name} <span aria-hidden="true">↗</span>
         </Link>
       )}
     </article>

@@ -4,6 +4,7 @@ import { AdminConsole } from "@/components/admin-console";
 import { AccountHeader } from "@/components/account-header";
 import { SiteHeader } from "@/components/site-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SiteWordmark } from "@/components/site-wordmark";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export default async function AdminPage() {
         <p className="page-intro">Review payments before issuing tickets or memberships, and manage the Afterglow merch catalog.</p>
         <AdminConsole currentAdminId={authData.user.id} />
       </main>
-      <footer className="site-footer"><Link className="wordmark" href="/">yung <span>kai</span></Link><span className="footer-copy">Admin changes are recorded in the platform database.</span></footer>
+      <footer className="site-footer"><Link className="wordmark" href="/"><SiteWordmark /></Link><span className="footer-copy">Admin changes are recorded in the platform database.</span></footer>
     </>
   );
 }

@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { PurchaseForm } from "@/components/purchase-form";
 import { MembershipPlanCard } from "@/components/membership-plan-card";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SiteWordmark } from "@/components/site-wordmark";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function MembershipPage() {
           ))}
         </div>
       </main>
-      <footer className="site-footer"><Link className="wordmark" href="/">yung <span>kai</span></Link><span className="footer-copy"><LocalizedText id="footerNoIssue">No card or membership is issued until confirmed.</LocalizedText></span><div className="footer-links"><Link href="/privacy">Privacy &amp; security</Link></div></footer>
+      <footer className="site-footer"><Link className="wordmark" href="/"><SiteWordmark /></Link><span className="footer-copy"><LocalizedText id="footerNoIssue">No card or membership is issued until confirmed.</LocalizedText></span><div className="footer-links"><Link href="/privacy"><LocalizedText id="privacyLink">Privacy &amp; security</LocalizedText></Link></div></footer>
     </>
   );
 }

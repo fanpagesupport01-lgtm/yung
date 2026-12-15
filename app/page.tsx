@@ -3,12 +3,15 @@ import { LocalizedText } from "@/components/language-provider";
 import { SiteHeader } from "@/components/site-header";
 import { MembershipPlanCard } from "@/components/membership-plan-card";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SiteText } from "@/components/site-text";
+import { SiteWordmark } from "@/components/site-wordmark";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const supabase = await createSupabaseServerClient();
-  const [{ data: events, error: eventsError }, { data: plans, error: plansError }, { data: authData }, { data: publicDrops }] =
+  const [{ data: events, error: eventsError }, { data: plans, error: plansError }, { data: authData }, { data: publicDrops }, siteSettings] =
     await Promise.all([
       supabase
         .from("events")
@@ -24,20 +27,21 @@ export default async function HomePage() {
         .order("price", { ascending: true }),
       supabase.auth.getUser(),
       supabase.from("afterglow_drops").select("id,title,body,media_url,media_type,created_at").eq("published", true).eq("audience", "public").order("created_at", { ascending: false }).limit(6),
+      getSiteSettings(),
     ]);
 
   return (
     <>
       <div className="announcement">
         <span className="announcement-dot" />
-        <span>THE AFTERGLOW CLUB</span>
+        <span><SiteText value="THE AFTERGLOW CLUB" /></span>
         <Link href="/events"><LocalizedText id="tourDatesTickets">Tour dates & tickets</LocalizedText> <span aria-hidden="true">↗</span></Link>
       </div>
       <SiteHeader isSignedIn={Boolean(authData.user)} sticky={false} />
 
       <main>
         <section className="hero" id="home">
-          <div className="hero-image" role="img" aria-label="Yung kai artist photo" />
+          <div className="hero-image" role="img" aria-label={`${siteSettings.artist_name} artist photo`} />
           <div className="hero-shade" />
           <div className="hero-content">
             <div className="eyebrow"><span className="eyebrow-line" /> <LocalizedText id="heroRole">CHINESE-CANADIAN SINGER · SONGWRITER · PRODUCER</LocalizedText></div>
@@ -66,9 +70,9 @@ export default async function HomePage() {
             <p><LocalizedText id="bioHistory4">After a remix with Minnie, festival performances, and the Flower Moon and Star Tour, he released his debut album, Stay with the Ocean, I'll Find You, in 2025. In 2026, he received a Juno Award nomination and is represented by Wasserman and Flood Division / BMG.</LocalizedText></p>
             <p><LocalizedText id="bioHistory5">His sound blends bedroom pop, indie pop, and soul, drawing on hip-hop, wave to earth, keshi, Laufey, Sunset Rollercoaster, and Chinese and Korean drama soundtracks.</LocalizedText></p>
             <div className="bio-facts">
-              <div><strong>Max Zhang</strong><span><LocalizedText id="bioBorn">BORN JULY 5, 2002</LocalizedText></span></div>
-              <div><strong>Burnaby · Shanghai · Vancouver</strong><span><LocalizedText id="bioRoots">ROOTS & HOME</LocalizedText></span></div>
-              <div><strong>Bedroom pop · Indie pop</strong><span><LocalizedText id="bioSound">THE SOUND</LocalizedText></span></div>
+              <div><strong><LocalizedText id="bioRealName">Max Zhang</LocalizedText></strong><span><LocalizedText id="bioBorn">BORN JULY 5, 2002</LocalizedText></span></div>
+              <div><strong><LocalizedText id="bioRootCities">Burnaby · Shanghai · Vancouver</LocalizedText></strong><span><LocalizedText id="bioRoots">ROOTS & HOME</LocalizedText></span></div>
+              <div><strong><LocalizedText id="bioSoundGenres">Bedroom pop · Indie pop</LocalizedText></strong><span><LocalizedText id="bioSound">THE SOUND</LocalizedText></span></div>
             </div>
           </div>
         </section>
@@ -90,7 +94,7 @@ export default async function HomePage() {
           </div>
           <div className="spotify-embed">
             <iframe
-              title="Listen to yung kai on Spotify"
+              title={`Listen to ${siteSettings.artist_name} on Spotify`}
               src="https://open.spotify.com/embed/artist/6zO1dZ40fTZ5hY9NnnRJSk?utm_source=generator&theme=0"
               loading="lazy"
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
@@ -166,7 +170,7 @@ export default async function HomePage() {
             <Link className="button button-dark" href={authData.user ? "/dashboard" : "/signup"}>{authData.user ? <LocalizedText id="openDashboard">Open your dashboard</LocalizedText> : <LocalizedText id="createYourAccount">Create your account</LocalizedText>} <span aria-hidden="true">↗</span></Link>
           </div>
           <div className="community-feed">
-            <div className="feed-heading"><span>THE AFTERGLOW CLUB</span><span><LocalizedText id="fansOnly">BUILT FOR FANS</LocalizedText></span></div>
+            <div className="feed-heading"><span><SiteText value="THE AFTERGLOW CLUB" /></span><span><LocalizedText id="fansOnly">BUILT FOR FANS</LocalizedText></span></div>
             {publicDrops?.length ? (
               <div className="public-drop-feed">
                 {publicDrops.map((drop) => (
@@ -188,9 +192,9 @@ export default async function HomePage() {
         </section>
       </main>
       <footer className="site-footer">
-        <Link className="wordmark" href="/">yung <span>kai</span></Link>
+        <Link className="wordmark" href="/"><SiteWordmark /></Link>
         <span className="footer-copy"><LocalizedText id="footerMade">MADE WITH FEELING. © 2026 YUNG KAI.</LocalizedText></span>
-        <div className="footer-links"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Membership</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link><Link href="/privacy">Privacy &amp; security</Link></div>
+        <div className="footer-links"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Membership</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link><Link href="/privacy"><LocalizedText id="privacyLink">Privacy &amp; security</LocalizedText></Link></div>
         <Link className="back-top" href="#home" aria-label="Back to top">↑</Link>
       </footer>
     </>

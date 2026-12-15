@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { PurchaseForm } from "@/components/purchase-form";
+import { LocalizedText, useLanguage } from "@/components/language-provider";
 
 type MerchVariant = {
   id: string;
@@ -59,15 +60,15 @@ function MerchCard({
       <div className="merch-card-content">
         <div className="merch-card-heading">
           <div>
-            <span className="merch-card-category">Afterglow Club</span>
+            <span className="merch-card-category"><LocalizedText id="fanClub">Fan club</LocalizedText></span>
             <h2>{product.name}</h2>
           </div>
           <strong className="merch-card-price">{product.currency} {Number(product.price).toFixed(2)}</strong>
         </div>
-        <p className="merch-card-description">{product.description || "A keepsake made for the Afterglow Club."}</p>
+        <p className="merch-card-description">{product.description || <LocalizedText id="merchKeepsake">A keepsake made for the community.</LocalizedText>}</p>
         {availableVariants.length > 0 ? (
           <>
-            <label className="purchase-form merch-variant-label" htmlFor={`merch-variant-${product.id}`}>Choose size or style</label>
+            <label className="purchase-form merch-variant-label" htmlFor={`merch-variant-${product.id}`}><LocalizedText id="merchChooseVariant">Choose size or style</LocalizedText></label>
             <select
               className="merch-search"
               id={`merch-variant-${product.id}`}
@@ -76,7 +77,8 @@ function MerchCard({
             >
               {product.merch_variants.map((variant) => (
                 <option key={variant.id} value={variant.id} disabled={variant.available < 1}>
-                  {variant.label}{variant.available < 1 ? " · Sold out" : ` · ${variant.available} available`}
+                  {variant.label}{variant.available < 1 ? <> · <LocalizedText id="merchVariantSoldOut">Sold out</LocalizedText></> : ` · ${variant.available} `}
+                  {variant.available > 0 && <LocalizedText id="merchVariantAvailable">available</LocalizedText>}
                 </option>
               ))}
             </select>
@@ -92,10 +94,10 @@ function MerchCard({
                 contactEmail={contactEmail}
               />
             )}
-            {selectedVariant && selectedVariant.available < 1 && <p className="merch-stock-note">This size or style is sold out.</p>}
+            {selectedVariant && selectedVariant.available < 1 && <p className="merch-stock-note"><LocalizedText id="merchSizeSoldOut">This size or style is sold out.</LocalizedText></p>}
           </>
         ) : (
-          <p className="merch-stock-note">Currently sold out.</p>
+          <p className="merch-stock-note"><LocalizedText id="merchSoldOut">Currently sold out.</LocalizedText></p>
         )}
       </div>
     </article>
@@ -115,6 +117,7 @@ export function MerchStorefront({
   contactName: string;
   contactEmail: string;
 }) {
+  const { text } = useLanguage();
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const categories = useMemo(() => ["All", ...new Set(products.map((product) => product.category))], [products]);
@@ -129,7 +132,7 @@ export function MerchStorefront({
   return (
     <>
       <div className="merch-toolbar">
-        <div className="merch-filters" aria-label="Filter merchandise by category">
+        <div className="merch-filters" aria-label={text("merchFilterLabel", "Filter merchandise by category")}>
           {categories.map((item) => (
             <button
               className={`merch-filter${category === item ? " is-selected" : ""}`}
@@ -138,15 +141,15 @@ export function MerchStorefront({
               aria-pressed={category === item}
               onClick={() => setCategory(item)}
             >
-              {item}
+              {item === "All" ? <LocalizedText id="merchAllCategories">All</LocalizedText> : item}
             </button>
           ))}
         </div>
         <input
           className="merch-search"
           type="search"
-          aria-label="Search merchandise"
-          placeholder="Search the collection"
+          aria-label={text("merchSearchLabel", "Search merchandise")}
+          placeholder={text("merchSearchPlaceholder", "Search the collection")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -167,8 +170,12 @@ export function MerchStorefront({
         </div>
       ) : (
         <div className="empty-state merch-empty">
-          <h2>{products.length ? "No merch matches that search." : "The first merch drop is on its way."}</h2>
-          <p>{products.length ? "Try another search or category." : "New Afterglow Club pieces will appear here as soon as they are available."}</p>
+          <h2>{products.length
+            ? <LocalizedText id="merchNoSearchMatch">No merch matches that search.</LocalizedText>
+            : <LocalizedText id="merchFirstDropComing">The first merch drop is on its way.</LocalizedText>}</h2>
+          <p>{products.length
+            ? <LocalizedText id="merchSearchAgain">Try another search or category.</LocalizedText>
+            : <LocalizedText id="merchNewPiecesComing">New pieces will appear here as soon as they are available.</LocalizedText>}</p>
         </div>
       )}
     </>

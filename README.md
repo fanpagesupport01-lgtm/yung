@@ -10,7 +10,7 @@ Next.js App Router application for yung kai, backed by Supabase Auth, Postgres, 
 4. Apply the migrations in order from `supabase/migrations/` to your Supabase project in the Supabase SQL editor, or configure/link the Supabase CLI project and run `supabase db push`. If you already ran earlier migrations, apply the later numbered migrations too.
 5. Start the app with `npm run dev`.
 
-The migrations create the schema, RLS policies, payment-proof and merch-image storage buckets, four starter membership plans, and the database functions that reserve ticket and merch inventory, review payments, issue tickets/cards, and redeem tickets. The merch migration upgrades the earlier product-level `merch_products`/`merch_orders` schema in place, retaining old order data and mapping existing stock to a single `Legacy stock` variant; the separate `merchandise` table is left untouched. Apply all numbered migrations, including the merch purchase-kind and store migrations, before deploying the merch feature.
+The migrations create the schema, RLS policies, payment-proof, merch-image, and site-asset storage buckets, four starter membership plans, and the database functions that reserve ticket and merch inventory, review payments, issue tickets/cards, and redeem tickets. The merch migration upgrades the earlier product-level `merch_products`/`merch_orders` schema in place, retaining old order data and mapping existing stock to a single `Legacy stock` variant; the separate `merchandise` table is left untouched. Apply all numbered migrations, including the merch purchase-kind, store, admin user-deletion, and site-customization migrations, before deploying these features. Permanent account deletion removes the user's linked transactions and issued tickets/memberships, restores reserved ticket and merch inventory, and deletes payment-proof uploads.
 
 ## Initial administrator
 
@@ -36,7 +36,13 @@ join public.profiles as profile on profile.id = account.id
 where lower(trim(account.email)) = lower(trim('your-admin-email@example.com'));
 ```
 
-Sign out and back in afterwards: administrators are routed to `/admin` after sign-in and when opening `/dashboard`. The application intentionally does not expose a public admin-registration path. Admins can invite and manage users, edit or remove events and ticket categories, edit wallet addresses, create membership plans, review payment evidence, and validate tickets/memberships in `/admin`. Payment requests are streamed through Supabase Realtime, with periodic refresh as a fallback. The account manager disables rather than hard-deletes accounts so payment and ticket history remains intact.
+Sign out and back in afterwards: administrators are routed to `/admin` after sign-in and when opening `/dashboard`. The application intentionally does not expose a public admin-registration path. Admins can invite and manage users, permanently delete eligible test accounts, edit or remove events and ticket categories, edit wallet addresses, create membership plans, review payment evidence, and validate tickets/memberships in `/admin`. Payment requests are streamed through Supabase Realtime, with periodic refresh as a fallback. Account deletion requires confirming the user's email and is blocked for the signed-in administrator or the last active administrator.
+
+## Site customization
+
+After applying `202612150002_site_customization.sql`, the admin dashboard's **Settings** tab can update the artist and community names, tagline, SEO title and description, canonical HTTPS site URL, theme color, artist photo, logo, favicon, app icon, and public copy for each supported language. The public-copy editor groups editable text by page; event, product, and membership text stored as admin-managed records continues to be edited in its existing dashboard section.
+
+Uploaded site assets are public and limited to JPEG, PNG, or WebP files up to 5 MB; favicon and app-icon uploads are PNG. Settings changes update page branding and metadata, the web app manifest, `robots.txt`, and the sitemap. Set the canonical site URL in Settings (or `NEXT_PUBLIC_SITE_URL`) so the sitemap and robots file can publish absolute URLs. The app uses built-in identity and copy defaults until the site-customization migration is applied and settings are saved.
 
 ## Payment and ticket behavior
 

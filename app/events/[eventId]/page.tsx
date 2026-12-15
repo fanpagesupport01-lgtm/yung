@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { notFound } from "next/navigation";
 import { PurchaseForm } from "@/components/purchase-form";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SiteWordmark } from "@/components/site-wordmark";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function EventDetailPage({
       <SiteHeader isSignedIn={Boolean(authData.user)} />
       <main className="data-page">
         <Link className="underlined-link" href="/events">← <LocalizedText id="allDates">All tour dates</LocalizedText></Link>
-        <div className="eyebrow"><span className="section-index">LIVE</span> THE AFTERGLOW TOUR</div>
+        <div className="eyebrow"><span className="section-index">LIVE</span> <LocalizedText id="eventTourLabel">THE YUNG KAI TOUR</LocalizedText></div>
         <h1>{event.title}</h1>
         <p className="page-intro">{event.city}{event.country ? `, ${event.country}` : ""} · {event.venue} · {new Date(event.starts_at).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })}</p>
         {event.description && <p className="page-intro">{event.description}</p>}
@@ -49,7 +50,7 @@ export default async function EventDetailPage({
           ))}
         </div>
       </main>
-      <footer className="site-footer"><Link className="wordmark" href="/">yung <span>kai</span></Link><span className="footer-copy"><LocalizedText id="ticketApprovalNotice">Ticket issuance requires admin approval of payment.</LocalizedText></span><div className="footer-links"><Link href="/privacy">Privacy &amp; security</Link></div></footer>
+      <footer className="site-footer"><Link className="wordmark" href="/"><SiteWordmark /></Link><span className="footer-copy"><LocalizedText id="ticketApprovalNotice">Ticket issuance requires admin approval of payment.</LocalizedText></span><div className="footer-links"><Link href="/privacy"><LocalizedText id="privacyLink">Privacy &amp; security</LocalizedText></Link></div></footer>
     </>
   );
 }

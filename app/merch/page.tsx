@@ -3,11 +3,18 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { MerchStorefront } from "@/components/merch-storefront";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSiteSettings } from "@/lib/site-settings";
+import { SiteWordmark } from "@/components/site-wordmark";
+import { SiteText } from "@/components/site-text";
+import { LocalizedText } from "@/components/language-provider";
 
-export const metadata: Metadata = {
-  title: "Merch | yung kai — The Afterglow Club",
-  description: "Explore yung kai Afterglow Club merch, apparel, and accessories.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: `Merch | ${settings.artist_name} — ${settings.site_name}`,
+    description: `Explore ${settings.artist_name} ${settings.site_name} merch, apparel, and accessories.`,
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -30,17 +37,17 @@ export default async function MerchPage() {
     <>
       <SiteHeader isSignedIn={Boolean(authData.user)} />
       <main className="data-page merch-page">
-        <div className="eyebrow"><span className="section-index">AFTERGLOW CLUB</span> THE MERCH EDIT</div>
-        <h1>Wear the <em>feeling.</em></h1>
-        <p className="page-intro">A little piece of the Afterglow to take with you. Choose your favorite, select a size or style, and place your order for payment review.</p>
+        <div className="eyebrow"><span className="section-index"><SiteText value="AFTERGLOW CLUB" /></span> <LocalizedText id="merchPageEyebrow">THE MERCH EDIT</LocalizedText></div>
+        <h1><LocalizedText id="merchHeadingFirst">Wear the</LocalizedText> <em><LocalizedText id="merchHeadingSecond">feeling.</LocalizedText></em></h1>
+        <p className="page-intro"><LocalizedText id="merchPageIntro">A little piece to take with you. Choose your favorite, select a size or style, and place your order for payment review.</LocalizedText></p>
         {!authData.user && (
           <div className="empty-state merch-signin-prompt">
-            <h2>Sign in before placing a merch order.</h2>
-            <p><Link href="/login">Sign in</Link> or <Link href="/signup">create a fan account</Link> to order from the shop.</p>
+            <h2><LocalizedText id="merchSignInPrompt">Sign in before placing a merch order.</LocalizedText></h2>
+            <p><Link href="/login"><LocalizedText id="signIn">Sign in</LocalizedText></Link> <LocalizedText id="or">or</LocalizedText> <Link href="/signup"><LocalizedText id="createFanAccount">create a fan account</LocalizedText></Link> <LocalizedText id="merchOrderPrompt">to order from the shop.</LocalizedText></p>
           </div>
         )}
         {error ? (
-          <div className="empty-state"><h2>Merch is temporarily unavailable.</h2><p>{error.message}</p></div>
+          <div className="empty-state"><h2><LocalizedText id="merchUnavailable">Merch is temporarily unavailable.</LocalizedText></h2><p>{error.message}</p></div>
         ) : (
           <MerchStorefront
             products={products ?? []}
@@ -52,9 +59,9 @@ export default async function MerchPage() {
         )}
       </main>
       <footer className="site-footer">
-        <Link className="wordmark" href="/">yung <span>kai</span></Link>
-        <span className="footer-copy">AFTERGLOW CLUB · MERCH</span>
-        <div className="footer-links"><Link href="/events">Tour</Link><Link href="/membership">Fan club</Link><Link href="/privacy">Privacy &amp; security</Link></div>
+        <Link className="wordmark" href="/"><SiteWordmark /></Link>
+        <span className="footer-copy"><SiteText value="AFTERGLOW CLUB · MERCH" /></span>
+        <div className="footer-links"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Fan club</LocalizedText></Link><Link href="/privacy"><LocalizedText id="privacyLink">Privacy &amp; security</LocalizedText></Link></div>
       </footer>
     </>
   );

@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { SiteWordmark } from "@/components/site-wordmark";
+import { SiteText } from "@/components/site-text";
 
 export function Preloader() {
-  const { text } = useLanguage();
+  const { text, siteSettings } = useLanguage();
   const [leaving, setLeaving] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -29,7 +31,7 @@ export function Preloader() {
       className={`preloader${leaving ? " preloader-leaving" : ""}`}
       role="status"
       aria-live="polite"
-      aria-label={text("loadingFanClub", "Loading yung kai fan club")}
+      aria-label={text("loadingFanClub", `Loading ${siteSettings.artist_name} fan club`)}
       aria-hidden={leaving ? "true" : undefined}
     >
       <div className="preloader-grid" aria-hidden="true" />
@@ -40,8 +42,8 @@ export function Preloader() {
           <span className="preloader-core" />
           <span className="preloader-spark">✳</span>
         </div>
-        <p className="preloader-kicker">AFTERGLOW CLUB · EST. 2026</p>
-        <p className="preloader-wordmark">yung <span>kai</span></p>
+        <p className="preloader-kicker"><SiteText value="AFTERGLOW CLUB · EST. 2026" /></p>
+        <p className="preloader-wordmark"><SiteWordmark /></p>
         <div className="preloader-wave" aria-hidden="true">
           {Array.from({ length: 31 }, (_, index) => (
             <i

@@ -119,7 +119,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         </button>
       </div>
       {mode === "login" && (
-        <div className="account-recovery-link"><a href="/forgot-password">Forgot password?</a></div>
+        <div className="account-recovery-link"><a href="/forgot-password">{text("forgotPasswordLink", "Forgot password?")}</a></div>
       )}
       <button className="button button-lime" type="submit" disabled={busy}>
         {busy ? text("submitting", "One moment…") : mode === "signup" ? text("createAccountAction", "Create account") : text("signIn", "Sign in")} <span aria-hidden="true">↗</span>
@@ -132,7 +132,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       />
       {mode === "signup" && (
         <p className="account-switch">
-          By creating an account, you agree to our <Link href="/privacy">Privacy &amp; Security notice</Link>.
+          {text("privacyAgreementStart", "By creating an account, you agree to our")} <Link href="/privacy">{text("privacyLink", "Privacy & security")}</Link> {text("privacyAgreementEnd", "notice.")}
         </p>
       )}
     </form>
