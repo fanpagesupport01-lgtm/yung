@@ -213,7 +213,7 @@ button { color: inherit; }
 .member-drop-feed .drop-kicker { color: var(--lime); }
 .admin-drop-list, .admin-drops-list { display: flex; flex-direction: column; }
 .admin-drop-row { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #34352e; }
-.admin-drop-row > img { width: 88px; height: 88px; object-fit: cover; background: #11130f; }
+.admin-drop-row > img, .admin-drop-row > video { width: 88px; height: 88px; object-fit: cover; background: #11130f; }
 .admin-drop-main { min-width: 0; }
 .admin-drop-main h3 { margin: 6px 0 5px; font: 500 15px var(--font-display); }
 .admin-drop-main p { max-width: 680px; margin: 0 0 7px; color: #b2b2a8; font-size: 10px; line-height: 1.5; }
@@ -222,6 +222,8 @@ button { color: inherit; }
 .admin-drop-editor { margin-top: 24px; padding-top: 24px; border-top: 1px solid #34352e; }
 .admin-drop-editor > h3 { grid-column: 1 / -1; margin: 0; font: 500 16px var(--font-display); }
 .admin-drop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-drop-editor input[type="file"] { padding: 9px; }
+.admin-drop-file-name { grid-column: 1 / -1; margin: -5px 0 0; color: #a4a39a; font-size: 9px; overflow-wrap: anywhere; }
 .feed-post { display: flex; gap: 13px; padding: 20px 0 15px; border-bottom: 1px solid #d5d3c8; }
 .avatar { width: 33px; height: 33px; border-radius: 50%; flex: 0 0 33px; display: grid; place-items: center; font: 500 13px var(--font-display); }
 .avatar-one { color: #222; background: #c8d697; }
@@ -860,7 +862,7 @@ button { color: inherit; }
   .admin-event-form, .wallet-editor { grid-template-columns: 1fr; }
   .wallet-editor { grid-column: 1; }
   .admin-user-row, .admin-event-row, .admin-plan-row, .admin-drop-row { grid-template-columns: 1fr; align-items: stretch; }
-  .admin-drop-row > img { width: 100%; height: 180px; }
+  .admin-drop-row > img, .admin-drop-row > video { width: 100%; height: 180px; }
   .admin-drop-grid, .member-drop-feed { grid-template-columns: 1fr; }
   .drop-card:has(img), .drop-card:has(video) { grid-template-columns: 1fr; }
   .admin-user-actions, .admin-live-tools { justify-content: flex-start; }
