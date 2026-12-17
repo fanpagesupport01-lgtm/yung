@@ -275,8 +275,8 @@ export default async function PrivacyPage() {
 
           <p>
             <LocalizedText id="privacyContactEmail">Contact our support team at</LocalizedText>{" "}
-            <a href="mailto:fanpagesupport01@gmail.com">
-              fanpagesupport01@gmail.com
+            <a href="mailto:support@yungkai.online">
+              Support@yungkai.online
             </a>
           </p>
 
