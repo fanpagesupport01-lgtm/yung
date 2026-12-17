@@ -5,6 +5,7 @@ import { MembershipPlanCard } from "@/components/membership-plan-card";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { SiteText } from "@/components/site-text";
 import { SiteWordmark } from "@/components/site-wordmark";
+import { SocialLinks } from "@/components/social-links";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
@@ -64,11 +65,7 @@ export default async function HomePage() {
             <p className="bio-lede"><LocalizedText id="bioLead">Bedroom-made, heart-first music for the ones who feel everything.</LocalizedText></p>
           </div>
           <div className="artist-bio-copy">
-            <p><LocalizedText id="bioHistory1">yung kai is the stage name of Max Zhang, a Chinese-Canadian singer, songwriter, and bedroom producer. Born in Burnaby in 2002, he grew up in Shanghai, returned to Canada for university, and is now based in Vancouver.</LocalizedText></p>
-            <p><LocalizedText id="bioHistory2">Encouraged by his older brother, he learned drums, piano, and guitar, then began producing beats in 2018. In 2022, he shared covers online and connected with artists including Canadian rapper Bbno$.</LocalizedText></p>
-            <p><LocalizedText id="bioHistory3">In August 2024, his self-written, self-produced single “Blue”—made in his bedroom in about two weeks and inspired by a Chinese drama—found a global audience. It charted on the Billboard Global 200 and earned Gold certification in the United States and Platinum certification in Canada.</LocalizedText></p>
-            <p><LocalizedText id="bioHistory4">After a remix with Minnie, festival performances, and the Flower Moon and Star Tour, he released his debut album, Stay with the Ocean, I'll Find You, in 2025. In 2026, he received a Juno Award nomination and is represented by Wasserman and Flood Division / BMG.</LocalizedText></p>
-            <p><LocalizedText id="bioHistory5">His sound blends bedroom pop, indie pop, and soul, drawing on hip-hop, wave to earth, keshi, Laufey, Sunset Rollercoaster, and Chinese and Korean drama soundtracks.</LocalizedText></p>
+            <p><LocalizedText id="bioHistory5">His sound moves between bedroom pop, indie pop, and soulful, romantic songwriting. The hip-hop he grew up listening to—including Juice WRLD, XXXTentacion, Young Thug, and Higher Brothers—sits alongside inspirations such as wave to earth, keshi, Laufey, and Sunset Rollercoaster. C-drama and K-drama soundtracks feed songs about love, longing, and nostalgia, with home-produced details that make each track feel like a note written late at night and sent straight to you.</LocalizedText></p>
             <div className="bio-facts">
               <div><strong><LocalizedText id="bioRealName">Max Zhang</LocalizedText></strong><span><LocalizedText id="bioBorn">BORN JULY 5, 2002</LocalizedText></span></div>
               <div><strong><LocalizedText id="bioRootCities">Burnaby · Shanghai · Vancouver</LocalizedText></strong><span><LocalizedText id="bioRoots">ROOTS & HOME</LocalizedText></span></div>
@@ -194,6 +191,7 @@ export default async function HomePage() {
       <footer className="site-footer">
         <Link className="wordmark" href="/"><SiteWordmark /></Link>
         <span className="footer-copy"><LocalizedText id="footerMade">MADE WITH FEELING. © 2026 YUNG KAI.</LocalizedText></span>
+        <SocialLinks />
         <div className="footer-links"><Link href="/events"><LocalizedText id="tour">Tour</LocalizedText></Link><Link href="/membership"><LocalizedText id="fanClub">Membership</LocalizedText></Link><Link href="/dashboard"><LocalizedText id="dashboard">Dashboard</LocalizedText></Link><Link href="/privacy"><LocalizedText id="privacyLink">Privacy &amp; security</LocalizedText></Link></div>
         <Link className="back-top" href="#home" aria-label="Back to top">↑</Link>
       </footer>
